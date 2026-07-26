@@ -16,3 +16,5 @@ jobs:
           node-version: '24'
       - name: Test
         run: npm test
+      - name: Type-check declarations
+        run: npx -y -p typescript@5.9 tsc --noEmit
