@@ -1,0 +1,45 @@
+{
+  "name": "@25-ji-code-de/sekai-worker-kit",
+  "version": "0.1.0",
+  "description": "SEKAI 生态 Cloudflare Worker 共享中间件 — SEKAI Pass token 校验、CORS、统一 JSON 信封",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./auth": "./src/auth.js",
+    "./cors": "./src/cors.js",
+    "./response": "./src/response.js"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node --check src/index.js && npm test"
+  },
+  "keywords": [
+    "sekai",
+    "sekai-pass",
+    "cloudflare-workers",
+    "middleware",
+    "cors",
+    "d1"
+  ],
+  "author": "The 25-ji-code-de Team",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/25-ji-code-de/sekai-worker-kit.git"
+  },
+  "homepage": "https://github.com/25-ji-code-de/sekai-worker-kit#readme",
+  "bugs": {
+    "url": "https://github.com/25-ji-code-de/sekai-worker-kit/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

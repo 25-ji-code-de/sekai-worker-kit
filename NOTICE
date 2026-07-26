@@ -1,0 +1,21 @@
+SEKAI Worker Kit - SEKAI 生态 Cloudflare Worker 共享中间件
+Copyright 2026 The 25-ji-code-de Team
+
+This product includes software developed at
+The 25-ji-code-de Team (https://github.com/25-ji-code-de).
+
+本包的实现由以下仓库中重复的中间件合并而来：
+  - gateway  src/middleware/auth.js, src/middleware/cors.js, src/utils/response.js
+  - nako     src/middleware/auth.ts, src/utils/response.ts
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
