@@ -204,6 +204,46 @@ describe('CORS', () => {
       CORS_HEADERS['Access-Control-Allow-Origin'] = 'https://evil.example';
     });
   });
+
+  test('WWW-Authenticate 被暴露给浏览器', () => {
+    /*
+     * `unauthorized()` 一直会发 WWW-Authenticate（RFC 6750 §3 要求），
+     * 但浏览器默认只让脚本读到 CORS 安全清单里那几个头。
+     *
+     * 没有这一行的话，那个头**只对 curl 有用**：服务端发了、
+     * DevTools 里也看得见，而客户端 `res.headers.get(...)` 返回 null。
+     * 生态里的调用方全是浏览器里的 SPA。
+     */
+    assert.match(CORS_HEADERS['Access-Control-Expose-Headers'], /WWW-Authenticate/);
+  });
+
+  test('自定义 CORS 头时不会顺手丢掉 WWW-Authenticate 的可见性', () => {
+    // 这是最容易的一种回退：不报错，只是让客户端读到 null
+    const headers = createCorsHeaders({ origin: 'https://hub.example', methods: ['GET'] });
+    assert.match(headers['Access-Control-Expose-Headers'], /WWW-Authenticate/);
+  });
+
+  test('调用方可以显式指定要暴露哪些头', () => {
+    const headers = createCorsHeaders({ expose: ['X-Request-Id', 'WWW-Authenticate'] });
+    assert.equal(headers['Access-Control-Expose-Headers'], 'X-Request-Id, WWW-Authenticate');
+  });
+
+  test('unauthorized() 发的头，正是 CORS 暴露的那个', () => {
+    /*
+     * 把两半钉在一起：一半发头，另一半让它可见。
+     * 只改其中一半的话，这条会红 —— 而单看任一半都是"正常"的。
+     */
+    const response = unauthorized();
+    const sent = [...response.headers.keys()].find((k) => k.toLowerCase() === 'www-authenticate');
+    assert.ok(sent, 'unauthorized() 没发 WWW-Authenticate');
+    assert.ok(
+      CORS_HEADERS['Access-Control-Expose-Headers']
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .includes(sent.toLowerCase()),
+      `发的是 ${sent}，但 CORS 暴露的不是它`,
+    );
+  });
 });
 
 describe('响应信封', () => {
