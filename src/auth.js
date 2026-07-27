@@ -35,12 +35,24 @@ export const MAX_TOKEN_LEN = 512;
 
 /**
  * 从 Authorization 头取出 Bearer token。
+ *
+ * scheme 名按 RFC 7235 §2.1 **大小写不敏感**地比较：
+ *
+ *   > The scheme name is case-insensitive.
+ *
+ * 此前用的是 `startsWith('Bearer ')`，于是 `bearer xyz` 会被拒。方向上是
+ * 安全的（拒绝而不是放行），但不合规 —— 而这个包是发出去给别人用的，
+ * 接入方用什么 HTTP 客户端不由我们决定。
+ *
+ * 仍然要求 scheme 之后**紧跟一个空格**，所以 `BearerToken` 这种不会命中。
+ *
  * @param {Request} request
  * @returns {string|null} 缺失或格式非法时返回 `null`
  */
 export function extractBearerToken(request) {
   const header = request.headers.get('Authorization');
-  if (!header || !header.startsWith('Bearer ')) return null;
+  if (!header) return null;
+  if (header.slice(0, 7).toLowerCase() !== 'bearer ') return null;
   const token = header.slice(7).trim();
   if (!token || token.length > MAX_TOKEN_LEN) return null;
   return token;
